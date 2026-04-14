@@ -1,0 +1,71 @@
+package com.example.test;
+
+import com.xugu.dialect.XuguDialect;
+import com.xugu.dialect.pagination.XuguLimitHandler;
+import org.hibernate.dialect.pagination.LimitHandler;
+import org.hibernate.query.spi.Limit;
+import org.hibernate.query.spi.QueryOptions;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+public class XuguDialectLimitHandlerTest {
+
+    @Test
+    @DisplayName("XuguDialect 应返回 XuguLimitHandler 单例")
+    void testGetLimitHandler() {
+        XuguDialect dialect = new XuguDialect();
+
+        LimitHandler limitHandler = dialect.getLimitHandler();
+
+        assertSame(XuguLimitHandler.INSTANCE, limitHandler);
+        assertTrue(limitHandler.supportsLimit());
+    }
+
+    @Test
+    @DisplayName("普通分页应生成 limit 占位符 SQL")
+    void testProcessSqlWithLimitOnly() {
+        XuguLimitHandler limitHandler = XuguLimitHandler.INSTANCE;
+
+        String sql = limitHandler.processSql(
+                "select * from users order by id",
+                new Limit(null, 10),
+                QueryOptions.NONE
+        );
+
+        assertEquals("select * from users order by id limit ?", sql);
+        assertTrue(limitHandler.supportsLimit());
+    }
+
+    @Test
+    @DisplayName("带偏移量的分页应生成 limit offset SQL")
+    void testProcessSqlWithLimitAndOffset() {
+        XuguLimitHandler limitHandler = XuguLimitHandler.INSTANCE;
+
+        String sql = limitHandler.processSql(
+                "select * from users order by id",
+                new Limit(20, 10),
+                QueryOptions.NONE
+        );
+
+        assertEquals("select * from users order by id limit ? offset ?", sql);
+        assertTrue(limitHandler.supportsOffset());
+    }
+
+    @Test
+    @DisplayName("for update 场景应在锁子句前插入分页 SQL")
+    void testProcessSqlWithForUpdate() {
+        XuguLimitHandler limitHandler = XuguLimitHandler.INSTANCE;
+
+        String sql = limitHandler.processSql(
+                "select * from users order by id for update",
+                new Limit(20, 10),
+                QueryOptions.NONE
+        );
+
+        assertEquals("select * from users order by id limit ? offset ? for update", sql);
+    }
+}

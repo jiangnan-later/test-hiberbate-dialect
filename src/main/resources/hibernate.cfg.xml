@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE hibernate-configuration PUBLIC
+        "-//Hibernate/Hibernate Configuration DTD 3.0//EN"
+        "http://www.hibernate.org/dtd/hibernate-configuration-3.0.dtd">
+
+<hibernate-configuration>
+    <session-factory>
+        <!-- Database connection settings -->
+<!--        <property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>-->
+<!--        <property name="hibernate.connection.url">jdbc:mysql://localhost:3306/test_db?useSSL=false&amp;serverTimezone=UTC</property>-->
+<!--        <property name="hibernate.connection.username">root</property>-->
+<!--        <property name="hibernate.connection.password">root</property>-->
+
+        <!-- Custom Dialect -->
+<!--        <property name="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>-->
+        <property name="hibernate.connection.driver_class">com.xugu.cloudjdbc.Driver</property>
+        <property name="hibernate.connection.url">jdbc:xugu://127.0.0.1:5138/TEST_DB</property>
+        <property name="hibernate.connection.password">SYSDBA</property>
+        <property name="hibernate.connection.username">SYSDBA</property>
+        <property name="hibernate.dialect">com.xugu.dialect.XuguDialect</property>
+<!--        <property name="hibernate.use_sql_comments">true</property>-->
+
+        <!-- JDBC connection pool (use the built-in)
+
+
+
+        <property name="hibernate.connection.pool_size">1</property>
+        
+        <!- SQL dialect -->
+        <property name="hibernate.dialect.storage_engine">innodb</property>
+        
+        <!-- Enable Hibernate's automatic session context management -->
+        <property name="hibernate.current_session_context_class">thread</property>
+        
+
+        <!-- Echo all executed SQL to stdout -->
+        <property name="hibernate.show_sql">true</property>
+        <property name="hibernate.format_sql">true</property>
+        
+        <!-- Drop and re-create the database schema on startup -->
+<!--        <property name="hibernate.hbm2ddl.auto">create-drop</property>-->
+        
+        <!-- Entity mappings -->
+        <mapping class="com.example.test.entity.User"/>
+        <mapping class="com.example.test.entity.Product"/>
+        <mapping class="com.example.test.entity.Order"/>
+        <mapping class="com.example.test.entity.OrderItem"/>
+    </session-factory>
+</hibernate-configuration>
