@@ -1,129 +1,157 @@
-# Hibernate 6 自定义方言测试项目
+# test-hiberbate-dialect
 
-这是一个完整的 Hibernate 6 测试项目，用于测试自定义方言的功能，包括增删改查和批量操作。
+这是一个**仅用于测试**的 Hibernate 方言验证项目，目标是围绕私有方言包 `xugu-dialect` 做系统性验证，而不是提供业务功能或生产运行能力。
 
-## 项目结构
+项目重点覆盖以下内容：
 
+- `xugu-dialect` 在 Hibernate 6 环境下的基础可用性
+- 实体映射、DDL 生成、分页 SQL、主键策略、保留字转义
+- 方言扩展点、`LimitHandler`、SQL AST 分页链路、native SQL 分页链路
+- 已知兼容性问题的回归测试与行为刻画
+
+## 项目定位
+
+- `src/main` 只保留测试需要复用的**共享实体、DAO、配置资源**。
+- `src/test` 存放所有测试代码、测试专用实体、测试辅助工具和回归用例。
+- 不提供正式应用入口；推荐通过 `mvn test` 或指定测试类运行。
+
+## 目录结构
+
+```text
+src/
+  main/
+    java/com/example/test/
+      dao/                     # 供测试复用的 DAO
+      entity/                  # 供测试复用的基础实体
+    resources/
+      hibernate.cfg.xml        # Hibernate 连接与方言配置
+      init-xugu.sql            # 初始化脚本
+      cleanup.sql              # 清理脚本
+
+  test/
+    java/com/example/test/
+      crud/                    # CRUD、批量操作、DAO 工作流测试
+      ddl/                     # DDL/建表 SQL 测试
+      dialect/                 # 方言接口/LimitHandler 单元测试
+      entity/                  # 测试专用实体
+      id/                      # 主键策略测试
+      mapping/                 # 映射与保留字转义测试
+      paging/                  # HQL/native 分页测试
+      regression/              # 已知问题回归测试
+      support/                 # SessionFactory、SQL 捕获、测试数据工厂等辅助代码
+      types/                   # 字段类型覆盖测试
+
+docs/
+  xugu-dialect-test-plan.md    # 测试方案与覆盖规划
 ```
-src/main/java/com/example/test/
-├── entity/                 # 实体类
-│   ├── User.java          # 用户实体
-│   ├── Product.java       # 产品实体
-│   └── Order.java         # 订单实体
-├── dao/                   # 数据访问层
-│   ├── AbstractDAO.java   # 抽象DAO基类
-│   ├── UserDAO.java       # 用户DAO
-│   ├── ProductDAO.java    # 产品DAO
-│   └── BatchOperationDAO.java # 批量操作DAO
-├── util/                  # 工具类
-│   └── HibernateUtil.java  # Hibernate工具类
-└── MainTest.java          # 主测试类
 
-src/test/java/com/example/test/
-└── HibernateDialectTest.java  # JUnit测试类
+## 代码组织约定
 
-src/main/resources/
-└── hibernate.cfg.xml      # Hibernate配置文件
-```
+### 共享代码
 
-## 功能特性
+以下代码放在 `src/main`，作为测试共同依赖的“被测对象”：
 
-### 1. 基本增删改查
-- 创建、读取、更新、删除操作
-- 按条件查询
+- `entity/`：`User`、`Product`、`Order`、`OrderItem`
+- `dao/`：`UserDAO`、`ProductDAO`、`BatchOperationDAO`
+- `hibernate.cfg.xml`：数据库连接和默认方言配置
+
+### 测试专用代码
+
+以下代码只服务于测试，因此放在 `src/test`：
+
+- `support/`：测试基建
+  - `SessionFactoryBuilderSupport`
+  - `AbstractIntegrationTest`
+  - `SqlCaptureInspector`
+  - `SchemaSqlCollector`
+  - `TestDataFactory`
+  - `TrackingXuguDialect`
+- `entity/`：测试专用实体
+  - 类型覆盖实体
+  - Lob/保留字/主键策略实体
+- `regression/`：用于刻画当前行为或已知兼容性问题
+
+## 已覆盖测试内容
+
+### 基础 DAO 工作流
+
+- 基础 CRUD
+- 条件查询
+- 批量插入、批量更新、批量删除
 - 分页查询
-- 排序查询
-- 计数查询
+- 数据自动清理闭环
 
-### 2. 批量操作
-- 批量插入
-- 批量更新
-- 批量删除
-- 批量条件更新
-- 事务管理
+### 方言与 SQL 生成
 
-### 3. 高级查询
-- 复杂条件查询
-- 范围查询
-- 模糊查询
-- 聚合查询
-- 自定义函数查询
+- `XuguDialect` 扩展点检查
+- `XuguLimitHandler` SQL 生成
+- HQL 分页链路 SQL 断言
+- native SQL 分页链路 SQL 断言
+- `LimitHandler` 与 SQL AST translator 路径区分
 
-## 环境要求
+### DDL 与映射
 
-- JDK 17+
-- Maven 3.6+
-- xuguDB V12
+- 建表 SQL 生成
+- 保留字表名/列名转义
+- 主键策略：`IDENTITY`、`SEQUENCE`、`TABLE`、`AUTO`
+- 常见字段类型映射
+- Lob/大文本读写
 
-## 配置说明
+### 回归场景
 
-### 数据库配置
-修改 `src/main/resources/hibernate.cfg.xml` 中的数据库连接信息:
+- `Time/LocalTime` 默认 `time(6)` 与虚谷实际标度限制
+- native SQL `for update` + 分页组合行为
 
-## 运行测试
+## 使用方式
 
-### 1. 编译项目
-```bash
-mvn clean compile
-```
+### 1. 运行全部测试
 
-### 2. 运行主测试
-```bash
-mvn exec:java -Dexec.mainClass="com.example.test.MainTest"
-```
-
-### 3. 运行 JUnit 测试
 ```bash
 mvn test
 ```
 
-## 测试内容
+### 2. 运行指定测试类
 
-### 1. 基本功能测试
-- 用户实体的增删改查
-- 产品实体的增删改查
-- 按条件查询
-- 分页查询
+```bash
+mvn -Dtest=DaoWorkflowIT test
+mvn -Dtest=HqlPaginationIT test
+mvn -Dtest=XuguLimitHandlerUnitTest test
+```
 
-### 2. 自定义方言测试
-- 自定义函数调用
-- 方言特性支持
-- SQL 生成验证
+### 3. 运行指定分组测试
 
-### 3. 批量操作测试
-- 批量插入 50+ 用户
-- 批量插入 20+ 产品
-- 批量更新操作
-- 批量删除操作
+```bash
+mvn -Dtest=*Pagination* test
+mvn -Dtest=*Dialect* test
+```
 
-### 4. 高级查询测试
-- 复杂条件查询
-- 聚合查询
-- 排序和分页
-- 自定义函数查询
+## 环境要求
 
-## 注意事项
+- JDK 17 或以上
+- Maven 3.6 或以上
+- 可访问的虚谷数据库实例
+- 本地 Maven 仓库已安装：
+  - `com.xugudb:xugu-dialect:6.6.44`
+  - `com.xugudb:xugu-jdbc:12.3.6`
 
-1. 确保数据库连接信息正确
-2. 测试前请备份数据库（如果使用真实数据库）
-3. 默认配置使用 `create-drop` 模式，会重建表结构
-4. 批量操作使用事务管理，确保数据一致性
-5. 自定义函数需要在数据库中实际存在
+## 运行条件
 
-## 扩展建议
+默认配置来自 [hibernate.cfg.xml](src/main/resources/hibernate.cfg.xml)，请确保以下信息可用：
 
-1. 添加更多实体类和关联关系
-2. 实现更复杂的自定义函数
-3. 添加性能测试
-4. 支持其他数据库方言
-5. 添加缓存测试
-6. 实现乐观锁和悲观锁测试
+- JDBC URL
+- 用户名/密码
+- `com.xugu.dialect.XuguDialect`
+- 对应版本的虚谷 JDBC 驱动
 
-## 依赖版本
+多数集成测试会使用 `create-drop` 创建并销毁测试表结构；请不要直接指向生产库。
 
-- Hibernate: 6.4.4.Final
-- MySQL Connector: 8.0.33
-- xugu-jdbc: 12.3.6
-- xugu-dialect: 6.6.44
-- JUnit: 5.10.0
-- SLF4J + Logback: 2.0.9 / 1.4.11
+## 测试数据说明
+
+- 测试数据统一使用唯一前缀生成，避免重复运行导致唯一约束冲突。
+- 主要集成测试在用例结束后会自动删除自身创建的数据。
+- 依赖 `create-drop` 的测试会在 `SessionFactory` 生命周期结束时自动回收表结构。
+
+## 说明
+
+- 旧的样例运行入口和重复测试辅助代码已移除，避免 `src/main` 与 `src/test` 职责混杂。
+- 如果后续继续扩展测试，优先复用 `src/test/java/com/example/test/support` 下的基建，不要重复定义 `SessionFactory`、SQL 捕获器或测试数据工厂。

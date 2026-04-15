@@ -1,6 +1,5 @@
 package com.example.test.regression;
 
-import com.example.test.TrackingXuguDialect;
 import com.example.test.entity.Order;
 import com.example.test.entity.OrderItem;
 import com.example.test.entity.Product;
@@ -8,6 +7,7 @@ import com.example.test.entity.User;
 import com.example.test.support.AbstractIntegrationTest;
 import com.example.test.support.SessionFactoryBuilderSupport;
 import com.example.test.support.TestDataFactory;
+import com.example.test.support.TrackingXuguDialect;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;

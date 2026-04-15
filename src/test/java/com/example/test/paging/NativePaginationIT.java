@@ -1,6 +1,5 @@
 package com.example.test.paging;
 
-import com.example.test.TrackingXuguDialect;
 import com.example.test.entity.Order;
 import com.example.test.entity.OrderItem;
 import com.example.test.entity.Product;
@@ -8,6 +7,7 @@ import com.example.test.entity.User;
 import com.example.test.support.AbstractIntegrationTest;
 import com.example.test.support.SessionFactoryBuilderSupport;
 import com.example.test.support.TestDataFactory;
+import com.example.test.support.TrackingXuguDialect;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
@@ -70,9 +70,9 @@ class NativePaginationIT extends AbstractIntegrationTest {
             assertTrue(TrackingXuguDialect.getLimitHandlerCalls() > 0);
             assertEquals(0, TrackingXuguDialect.getSqlAstTranslatorFactoryCalls());
         } finally {
-            inTransaction(session -> {
-                session.createMutationQuery(
-                                "delete from User where username like :prefix"
+            inTransaction((SessionConsumer) session -> {
+                session.createNativeMutationQuery(
+                                "delete from users where username like :prefix"
                         )
                         .setParameter("prefix", prefix + "%")
                         .executeUpdate();

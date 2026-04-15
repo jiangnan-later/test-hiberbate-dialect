@@ -64,9 +64,9 @@ class HqlPaginationIT extends AbstractIntegrationTest {
             assertTrue(normalizedSql.contains("order by"));
             assertTrue(normalizedSql.matches(".*limit\\s+\\?,\\s*\\?.*"));
         } finally {
-            inTransaction(session -> {
-                session.createMutationQuery(
-                                "delete from User where username like :prefix"
+            inTransaction((SessionConsumer) session -> {
+                session.createNativeMutationQuery(
+                                "delete from users where username like :prefix"
                         )
                         .setParameter("prefix", prefix + "%")
                         .executeUpdate();

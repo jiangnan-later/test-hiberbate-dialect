@@ -1,51 +1,5 @@
 # 数据库初始化指南
 
-## 快速开始
-
-### 1. 使用 MySQL Workbench 或命令行
-
-```bash
-# 连接到 MySQL
-mysql -u root -p
-
-# 执行初始化脚本
-source /path/to/project/src/main/resources/init.sql
-```
-
-### 2. 使用 Maven 执行（需要配置）
-
-在 `pom.xml` 中添加 SQL 插件：
-
-```xml
-<plugin>
-    <groupId>org.codehaus.mojo</groupId>
-    <artifactId>sql-maven-plugin</artifactId>
-    <version>1.5</version>
-    <dependencies>
-        <dependency>
-            <groupId>mysql</groupId>
-            <artifactId>mysql-connector-java</artifactId>
-            <version>8.0.33</version>
-        </dependency>
-    </dependencies>
-    <configuration>
-        <driver>com.mysql.cj.jdbc.Driver</driver>
-        <url>jdbc:mysql://localhost:3306/?useSSL=false&amp;serverTimezone=UTC</url>
-        <username>root</username>
-        <password>your_password</password>
-        <autocommit>true</autocommit>
-        <srcFiles>
-            <srcFile>src/main/resources/init.sql</srcFile>
-        </srcFiles>
-    </configuration>
-</plugin>
-```
-
-然后执行：
-```bash
-mvn sql:execute
-```
-
 ## 数据库结构
 
 ### 表结构
@@ -115,41 +69,11 @@ mvn sql:execute
 - 10 个额外订单
 - 对应的订单项数据
 
-## 清理和重置
-
-### 清理所有数据
-```bash
-mysql -u root -p -e "source src/main/resources/cleanup.sql"
-```
-
-### 重新初始化
-```bash
-mysql -u root -p -e "source src/main/resources/cleanup.sql"
-mysql -u root -p -e "source src/main/resources/init.sql"
-mysql -u root -p -e "source src/main/resources/test-data.sql"
-```
 
 ## 测试自定义函数
 
 初始化后，你可以测试以下自定义函数：
 
-```sql
--- 测试字符串函数
-SELECT custom_upper(username) FROM users LIMIT 5;
-SELECT custom_concat(first_name, ' ', last_name) FROM users LIMIT 5;
-
--- 测试日期函数
-SELECT custom_date_format(created_at, '%Y-%m-%d') FROM users LIMIT 5;
-SELECT custom_now();
-
--- 测试数学函数
-SELECT custom_round(price, 2) FROM products LIMIT 5;
-SELECT custom_mod(age, 10) FROM users WHERE age IS NOT NULL LIMIT 5;
-
--- 测试条件函数
-SELECT custom_ifnull(age, 0) FROM users LIMIT 5;
-SELECT custom_coalesce(first_name, '未知') FROM users LIMIT 5;
-```
 
 ## 注意事项
 

@@ -1,4 +1,4 @@
-package com.example.test;
+package com.example.test.support;
 
 import com.xugu.dialect.XuguDialect;
 import org.hibernate.dialect.pagination.LimitHandler;

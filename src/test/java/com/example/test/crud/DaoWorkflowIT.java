@@ -1,4 +1,4 @@
-package com.example.test;
+package com.example.test.crud;
 
 import com.example.test.dao.BatchOperationDAO;
 import com.example.test.dao.ProductDAO;
@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class HibernateDialectTest {
+class DaoWorkflowIT {
 
     private static SessionFactory sessionFactory;
 
@@ -81,7 +81,7 @@ public class HibernateDialectTest {
                     .executeUpdate();
             session.getTransaction().commit();
         } catch (RuntimeException ignored) {
-            // 清理失败不覆盖测试原始异常，避免 afterEach 反向污染结果
+            // 清理失败不覆盖原始断言结果
         }
     }
 
@@ -130,8 +130,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试用户创建和查询")
-    void testUserCreateAndFind() {
+    @DisplayName("用户创建和查询应可正常执行")
+    void shouldCreateAndFindUser() {
         User user = buildUser("testuser");
         user.setFirstName("Test");
         user.setLastName("User");
@@ -149,8 +149,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试用户更新")
-    void testUserUpdate() {
+    @DisplayName("用户更新应可正确回写")
+    void shouldUpdateUser() {
         User user = buildUser("updatetest");
         user.setAge(30);
 
@@ -166,8 +166,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试用户删除")
-    void testUserDelete() {
+    @DisplayName("用户删除应可正确生效")
+    void shouldDeleteUser() {
         User user = buildUser("deletetest");
 
         User savedUser = userDAO.executeInTransactionWithResult(() -> userDAO.save(user));
@@ -181,8 +181,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试产品创建和查询")
-    void testProductCreateAndFind() {
+    @DisplayName("产品创建和查询应可正常执行")
+    void shouldCreateAndFindProduct() {
         Product product = buildProduct(
                 "Test Product",
                 "Test Description",
@@ -204,8 +204,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试按条件查询用户")
-    void testUserFindByConditions() {
+    @DisplayName("按年龄和姓名条件查询用户应返回预期结果")
+    void shouldFindUsersByConditions() {
         List<User> users = new ArrayList<>();
         for (int i = 1; i <= 5; i++) {
             User user = buildUser("user" + i);
@@ -229,8 +229,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试按条件查询产品")
-    void testProductFindByConditions() {
+    @DisplayName("按分类和价格区间查询产品应返回预期结果")
+    void shouldFindProductsByConditions() {
         String category = uniqueCategoryPrefix() + "electronics";
         List<Product> products = new ArrayList<>();
         products.add(new Product("Laptop", "Gaming Laptop", new BigDecimal("1200.00"), 50, uniqueSkuPrefix() + "lap", category));
@@ -253,8 +253,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试批量插入用户")
-    void testBatchInsertUsers() {
+    @DisplayName("批量插入用户应可成功落库")
+    void shouldBatchInsertUsers() {
         List<User> users = new ArrayList<>();
         for (int i = 1; i <= 100; i++) {
             User user = buildUser("batchuser" + i);
@@ -271,8 +271,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试批量插入产品")
-    void testBatchInsertProducts() {
+    @DisplayName("批量插入产品应可成功落库")
+    void shouldBatchInsertProducts() {
         List<Product> products = new ArrayList<>();
         for (int i = 1; i <= 50; i++) {
             products.add(buildProduct(
@@ -292,8 +292,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试批量更新用户年龄")
-    void testBatchUpdateUserAges() {
+    @DisplayName("批量更新用户年龄应可正确生效")
+    void shouldBatchUpdateUserAges() {
         List<User> users = new ArrayList<>();
         List<Long> userIds = new ArrayList<>();
 
@@ -320,8 +320,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试批量更新产品价格")
-    void testBatchUpdateProductPrices() {
+    @DisplayName("批量更新产品价格应可正确生效")
+    void shouldBatchUpdateProductPrices() {
         List<Product> products = new ArrayList<>();
         List<Long> productIds = new ArrayList<>();
 
@@ -353,8 +353,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试分页查询")
-    void testPagination() {
+    @DisplayName("分页查询应返回稳定页大小")
+    void shouldPaginateUsers() {
         List<User> users = new ArrayList<>();
         for (int i = 1; i <= 25; i++) {
             User user = buildUser("pageuser" + i);
@@ -376,8 +376,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试统计查询")
-    void testCustomFunctions() {
+    @DisplayName("统计查询应可返回非空结果")
+    void shouldExecuteStatisticsQueries() {
         User user = buildUser("customtest");
         user.setFirstName("Custom");
         user.setLastName("Test");
@@ -405,8 +405,8 @@ public class HibernateDialectTest {
     }
 
     @Test
-    @DisplayName("测试批量删除")
-    void testBatchDelete() {
+    @DisplayName("批量删除应只删除目标数据")
+    void shouldBatchDeleteUsers() {
         List<User> users = new ArrayList<>();
         List<Long> userIds = new ArrayList<>();
 

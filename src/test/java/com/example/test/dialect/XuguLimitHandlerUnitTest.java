@@ -1,4 +1,4 @@
-package com.example.test;
+package com.example.test.dialect;
 
 import com.xugu.dialect.XuguDialect;
 import com.xugu.dialect.pagination.XuguLimitHandler;
@@ -12,11 +12,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-public class XuguDialectLimitHandlerTest {
+class XuguLimitHandlerUnitTest {
 
     @Test
     @DisplayName("XuguDialect 应返回 XuguLimitHandler 单例")
-    void testGetLimitHandler() {
+    void shouldReturnSingletonLimitHandler() {
         XuguDialect dialect = new XuguDialect();
 
         LimitHandler limitHandler = dialect.getLimitHandler();
@@ -26,8 +26,8 @@ public class XuguDialectLimitHandlerTest {
     }
 
     @Test
-    @DisplayName("普通分页应生成 limit 占位符 SQL")
-    void testProcessSqlWithLimitOnly() {
+    @DisplayName("仅 limit 的分页应生成 limit SQL")
+    void shouldRenderLimitOnlySql() {
         XuguLimitHandler limitHandler = XuguLimitHandler.INSTANCE;
 
         String sql = limitHandler.processSql(
@@ -41,8 +41,8 @@ public class XuguDialectLimitHandlerTest {
     }
 
     @Test
-    @DisplayName("带偏移量的分页应生成 limit offset SQL")
-    void testProcessSqlWithLimitAndOffset() {
+    @DisplayName("limit 加 offset 的分页应生成 offset SQL")
+    void shouldRenderLimitAndOffsetSql() {
         XuguLimitHandler limitHandler = XuguLimitHandler.INSTANCE;
 
         String sql = limitHandler.processSql(
@@ -56,8 +56,8 @@ public class XuguDialectLimitHandlerTest {
     }
 
     @Test
-    @DisplayName("for update 场景应在锁子句前插入分页 SQL")
-    void testProcessSqlWithForUpdate() {
+    @DisplayName("for update 场景应在锁子句后拼接分页 SQL")
+    void shouldRenderForUpdatePagingSql() {
         XuguLimitHandler limitHandler = XuguLimitHandler.INSTANCE;
 
         String sql = limitHandler.processSql(
