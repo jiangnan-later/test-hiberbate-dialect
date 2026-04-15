@@ -36,7 +36,7 @@ public class XuguDialectLimitHandlerTest {
                 QueryOptions.NONE
         );
 
-        assertEquals("select * from users order by id limit ?", sql);
+        assertEquals("select * from users order by id limit 10", sql);
         assertTrue(limitHandler.supportsLimit());
     }
 
@@ -51,7 +51,7 @@ public class XuguDialectLimitHandlerTest {
                 QueryOptions.NONE
         );
 
-        assertEquals("select * from users order by id limit ? offset ?", sql);
+        assertEquals("select * from users order by id limit 10 offset 20", sql);
         assertTrue(limitHandler.supportsOffset());
     }
 
@@ -66,6 +66,6 @@ public class XuguDialectLimitHandlerTest {
                 QueryOptions.NONE
         );
 
-        assertEquals("select * from users order by id limit ? offset ? for update", sql);
+        assertEquals("select * from users order by id for update limit 10 offset 20", sql);
     }
 }

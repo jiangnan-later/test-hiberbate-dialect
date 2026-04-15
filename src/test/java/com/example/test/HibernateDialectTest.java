@@ -144,10 +144,11 @@ public class HibernateDialectTest {
     @Test
     @DisplayName("测试按条件查询产品")
     void testProductFindByConditions() {
+        String category = "Electronics-" + System.nanoTime();
         List<Product> products = new ArrayList<>();
-        products.add(new Product("Laptop", "Gaming Laptop", new BigDecimal("1200.00"), 50, "LAP-001", "Electronics"));
-        products.add(new Product("Mouse", "Gaming Mouse", new BigDecimal("50.00"), 200, "MOU-001", "Electronics"));
-        products.add(new Product("Keyboard", "Mechanical Keyboard", new BigDecimal("100.00"), 150, "KEY-001", "Electronics"));
+        products.add(new Product("Laptop", "Gaming Laptop", new BigDecimal("1200.00"), 50, "LAP-" + System.nanoTime(), category));
+        products.add(new Product("Mouse", "Gaming Mouse", new BigDecimal("5000.00"), 200, "MOU-" + System.nanoTime(), category));
+        products.add(new Product("Keyboard", "Mechanical Keyboard", new BigDecimal("10000.00"), 150, "KEY-" + System.nanoTime(), category));
         
         productDAO.executeInTransaction(() -> {
             for (Product product : products) {
@@ -155,11 +156,11 @@ public class HibernateDialectTest {
             }
         });
         
-        List<Product> electronics = productDAO.executeInTransactionWithResult(() -> productDAO.findByCategory("Electronics"));
+        List<Product> electronics = productDAO.executeInTransactionWithResult(() -> productDAO.findByCategory(category));
         assertEquals(3, electronics.size());
         
         List<Product> priceRange = productDAO.executeInTransactionWithResult(() -> 
-                productDAO.findByPriceRange(new BigDecimal("75.00"), new BigDecimal("150.00")));
+                productDAO.findByPriceRange(new BigDecimal("9999.00"), new BigDecimal("10001.00")));
         assertEquals(1, priceRange.size());
         assertEquals("Keyboard", priceRange.get(0).getName());
     }
@@ -262,7 +263,7 @@ public class HibernateDialectTest {
         for (Long productId : productIds) {
             Optional<Product> product = productDAO.executeInTransactionWithResult(() -> productDAO.findById(productId));
             assertTrue(product.isPresent());
-            assertEquals(new BigDecimal("110.00"), product.get().getPrice());
+            assertEquals(0, new BigDecimal("110.00").compareTo(product.get().getPrice()));
         }
     }
     
