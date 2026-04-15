@@ -2,16 +2,20 @@ package com.example.test;
 
 import com.example.test.entity.User;
 import com.example.test.entity.Product;
+import com.example.test.entity.Order;
+import com.example.test.entity.OrderItem;
 import com.example.test.dao.UserDAO;
 import com.example.test.dao.ProductDAO;
 import com.example.test.dao.BatchOperationDAO;
-import com.example.test.util.HibernateUtil;
+import com.example.test.support.SessionFactoryBuilderSupport;
+import org.hibernate.Session;
 import org.hibernate.SessionFactory;
 import org.junit.jupiter.api.*;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -25,7 +29,14 @@ public class HibernateDialectTest {
         
     @BeforeAll
     static void setUpAll() {
-        sessionFactory = HibernateUtil.getSessionFactory();
+        sessionFactory = SessionFactoryBuilderSupport.buildSessionFactory(
+                null,
+                Map.of(),
+                User.class,
+                Product.class,
+                Order.class,
+                OrderItem.class
+        );
     }
     
     @AfterAll
@@ -37,9 +48,21 @@ public class HibernateDialectTest {
     
     @BeforeEach
     void setUp() {
+        cleanDatabase();
         userDAO = new UserDAO(sessionFactory);
         productDAO = new ProductDAO(sessionFactory);
         batchOperationDAO = new BatchOperationDAO(sessionFactory);
+    }
+
+    private void cleanDatabase() {
+        try (Session session = sessionFactory.openSession()) {
+            session.beginTransaction();
+            session.createMutationQuery("delete from OrderItem").executeUpdate();
+            session.createMutationQuery("delete from Order").executeUpdate();
+            session.createMutationQuery("delete from Product").executeUpdate();
+            session.createMutationQuery("delete from User").executeUpdate();
+            session.getTransaction().commit();
+        }
     }
     
     @Test
@@ -262,7 +285,7 @@ public class HibernateDialectTest {
         for (Long productId : productIds) {
             Optional<Product> product = productDAO.executeInTransactionWithResult(() -> productDAO.findById(productId));
             assertTrue(product.isPresent());
-            assertEquals(new BigDecimal("110.00"), product.get().getPrice());
+            assertEquals(0, new BigDecimal("110.00").compareTo(product.get().getPrice()));
         }
     }
     
@@ -298,8 +321,18 @@ public class HibernateDialectTest {
         user.setFirstName("Custom");
         user.setLastName("Test");
         user.setAge(35);
+
+        Product product = new Product(
+                "Custom Product",
+                "Aggregate Test",
+                new BigDecimal("20.00"),
+                5,
+                "CUSTOM-001",
+                "Test"
+        );
         
         User savedUser = userDAO.executeInTransactionWithResult(() -> userDAO.save(user));
+        productDAO.executeInTransactionWithResult(() -> productDAO.save(product));
         
         assertNotNull(savedUser.getId());
         
@@ -308,6 +341,7 @@ public class HibernateDialectTest {
         
         BigDecimal totalValue = productDAO.executeInTransactionWithResult(() -> productDAO.calculateTotalInventoryValue());
         assertNotNull(totalValue);
+        assertEquals(0, new BigDecimal("100.00").compareTo(totalValue));
     }
     
     @Test
