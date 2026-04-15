@@ -125,6 +125,25 @@ mvn -Dtest=*Pagination* test
 mvn -Dtest=*Dialect* test
 ```
 
+### 4. 生成大规模随机测试数据
+
+项目已内置随机测试数据生成测试，执行后会在 `target/generated-test-data/random-dataset/` 下生成不少于 `1 万条` 的 UTF-8 CSV 数据集：
+
+```bash
+mvn -Dtest=RandomDatasetGenerationTest test
+```
+
+生成内容包括：
+
+- `users.csv`
+- `products.csv`
+- `orders.csv`
+- `order_items.csv`
+- `type_coverage.csv`
+- `dataset-manifest.md`
+
+详细字段覆盖和数据设计说明见：[random-test-dataset.md](docs/random-test-dataset.md)
+
 ## 环境要求
 
 - JDK 17 或以上
