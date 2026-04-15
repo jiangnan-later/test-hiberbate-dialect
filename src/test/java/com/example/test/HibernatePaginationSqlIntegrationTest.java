@@ -37,6 +37,8 @@ public class HibernatePaginationSqlIntegrationTest {
 
         StandardServiceRegistry standardRegistry = new StandardServiceRegistryBuilder()
                 .configure()
+                .applySetting("hibernate.hbm2ddl.auto", "create-drop")
+                .applySetting("hibernate.hbm2ddl.halt_on_error", "true")
                 .applySetting("hibernate.session_factory.statement_inspector", sqlCaptureInspector)
                 .build();
 
@@ -100,8 +102,8 @@ public class HibernatePaginationSqlIntegrationTest {
             assertTrue(normalizedSql.contains("order by"));
             assertTrue(normalizedSql.matches(".*limit\\s+\\?,\\s*\\?.*"));
         } finally {
-            executeInTransaction(session -> session.createMutationQuery(
-                            "delete from User where username like :prefix"
+            executeInTransaction(session -> session.createNativeMutationQuery(
+                            "delete from users where username like :prefix"
                     )
                     .setParameter("prefix", userPrefix + "%")
                     .executeUpdate());

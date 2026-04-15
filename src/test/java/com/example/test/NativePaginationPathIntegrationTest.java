@@ -39,6 +39,8 @@ public class NativePaginationPathIntegrationTest {
         StandardServiceRegistry standardRegistry = new StandardServiceRegistryBuilder()
                 .configure()
                 .applySetting("hibernate.dialect", TrackingXuguDialect.class.getName())
+                .applySetting("hibernate.hbm2ddl.auto", "create-drop")
+                .applySetting("hibernate.hbm2ddl.halt_on_error", "true")
                 .applySetting("hibernate.session_factory.statement_inspector", sqlCaptureInspector)
                 .build();
 
@@ -106,8 +108,8 @@ public class NativePaginationPathIntegrationTest {
             assertTrue(TrackingXuguDialect.getLimitHandlerCalls() > 0);
             assertEquals(0, TrackingXuguDialect.getSqlAstTranslatorFactoryCalls());
         } finally {
-            executeInTransaction(session -> session.createMutationQuery(
-                            "delete from User where username like :prefix"
+            executeInTransaction(session -> session.createNativeMutationQuery(
+                            "delete from users where username like :prefix"
                     )
                     .setParameter("prefix", userPrefix + "%")
                     .executeUpdate());
