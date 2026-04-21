@@ -15,13 +15,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class RandomDatasetGenerationTest {
 
     @Test
-    void should_generate_large_random_dataset_for_testing() throws IOException {
+    void shouldGenerateLargeRandomDatasetForTesting() throws IOException {
         Path outputDirectory = Path.of("target", "generated-test-data", "random-dataset");
         RandomDatasetGenerator generator = new RandomDatasetGenerator();
 
         RandomDatasetGenerator.DatasetSummary summary = generator.generate(outputDirectory);
 
-        assertTrue(summary.totalRecords() >= 10_000, "总数据量必须不少于 1 万条");
+        assertTrue(summary.totalRecords() >= 20_000, "总数据量必须不少于 2 万条");
         assertEquals(RandomDatasetGenerator.USER_COUNT, countDataRows(outputDirectory.resolve("users.csv")));
         assertEquals(RandomDatasetGenerator.PRODUCT_COUNT, countDataRows(outputDirectory.resolve("products.csv")));
         assertEquals(RandomDatasetGenerator.ORDER_COUNT, countDataRows(outputDirectory.resolve("orders.csv")));
@@ -45,7 +45,7 @@ class RandomDatasetGenerationTest {
         List<String> lines = Files.readAllLines(file, StandardCharsets.UTF_8);
         String header = lines.get(0);
         for (String requiredColumn : requiredColumns) {
-            assertTrue(header.contains('"' + requiredColumn + '"'), "缺少列: " + requiredColumn + " in " + file);
+            assertTrue(header.contains('"' + requiredColumn + '"'), "缺少列 " + requiredColumn + " in " + file);
         }
     }
 }

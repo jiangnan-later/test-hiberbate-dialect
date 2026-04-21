@@ -19,11 +19,11 @@ import java.util.UUID;
 public final class RandomDatasetGenerator {
 
     public static final long DEFAULT_SEED = 2026041501L;
-    public static final int USER_COUNT = 3_000;
-    public static final int PRODUCT_COUNT = 2_500;
-    public static final int ORDER_COUNT = 2_500;
-    public static final int ORDER_ITEM_COUNT = 4_500;
-    public static final int TYPE_COVERAGE_COUNT = 3_000;
+    public static final int USER_COUNT = 4_500;
+    public static final int PRODUCT_COUNT = 3_500;
+    public static final int ORDER_COUNT = 3_500;
+    public static final int ORDER_ITEM_COUNT = 6_500;
+    public static final int TYPE_COVERAGE_COUNT = 4_500;
 
     private static final String[] FIRST_NAME_PARTS = {
             "安", "博", "晨", "达", "恩", "峰", "国", "华", "嘉", "凯",

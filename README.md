@@ -1,176 +1,152 @@
 # test-hiberbate-dialect
 
-这是一个**仅用于测试**的 Hibernate 方言验证项目，目标是围绕私有方言包 `xugu-dialect` 做系统性验证，而不是提供业务功能或生产运行能力。
+这是一个用于验证 `xugu-dialect` 在 Hibernate 6 环境下行为的测试项目，重点覆盖：
 
-项目重点覆盖以下内容：
+- Hibernate 方言基础能力
+- 实体映射、建表、主键策略
+- 保留字转义与常见 SQL 生成
+- 常见字段类型与 xuguDB 原生类型
+- 随机大数据量测试数据生成
 
-- `xugu-dialect` 在 Hibernate 6 环境下的基础可用性
-- 实体映射、DDL 生成、分页 SQL、主键策略、保留字转义
-- 方言扩展点、`LimitHandler`、SQL AST 分页链路、native SQL 分页链路
-- 已知兼容性问题的回归测试与行为刻画
+## 当前测试原则
 
-## 项目定位
+当前仓库里的 DDL 相关测试，已经不再是“只生成 SQL 字符串做断言”。
 
-- `src/main` 只保留测试需要复用的**共享实体、DAO、配置资源**。
-- `src/test` 存放所有测试代码、测试专用实体、测试辅助工具和回归用例。
-- 不提供正式应用入口；推荐通过 `mvn test` 或指定测试类运行。
+- `src/test/java/com/example/test/ddl/DdlSqlGenerationUnitTest.java`
+  - 会真实连接数据库
+  - 会真实触发表创建
+  - 会对普通表、保留字表、主键生成策略表执行批量 CRUD
+- `src/test/java/com/example/test/ddl/XuguFullTypeDdlCoverageUnitTest.java`
+  - 会真实创建 `xugu_full_type_ddl_cases`
+  - 会对代表性原生类型执行批量 `insert/update/select/delete`
+- `src/test/java/com/example/test/types/XuguNativeTypeExecutionIT.java`
+  - 会逐个类型真实执行 `create table ... payload <type>`
+  - 会真实创建宽表并执行原生 CRUD
 
-## 目录结构
+如果你查看数据库日志，应该能看到这些测试实际发出的 `create table`、`insert`、`update`、`select`、`delete`、`drop table`。
 
-```text
-src/
-  main/
-    java/com/example/test/
-      dao/                     # 供测试复用的 DAO
-      entity/                  # 供测试复用的基础实体
-    resources/
-      hibernate.cfg.xml        # Hibernate 连接与方言配置
-      init-xugu.sql            # 初始化脚本
-      cleanup.sql              # 清理脚本
+## 类型覆盖
 
-  test/
-    java/com/example/test/
-      crud/                    # CRUD、批量操作、DAO 工作流测试
-      ddl/                     # DDL/建表 SQL 测试
-      dialect/                 # 方言接口/LimitHandler 单元测试
-      entity/                  # 测试专用实体
-      id/                      # 主键策略测试
-      mapping/                 # 映射与保留字转义测试
-      paging/                  # HQL/native 分页测试
-      regression/              # 已知问题回归测试
-      support/                 # SessionFactory、SQL 捕获、测试数据工厂等辅助代码
-      types/                   # 字段类型覆盖测试
+### Hibernate 映射回读
 
-docs/
-  xugu-dialect-test-plan.md    # 测试方案与覆盖规划
-```
+`src/test/java/com/example/test/types/TypeCoverageIT.java` 当前覆盖：
 
-## 代码组织约定
+- `byte` / `short` / `int` / `long`
+- `float` / `double` / `BigDecimal`
+- `char` / `String`
+- `boolean`
+- `Date` / `Time` / `Timestamp`
+- `LocalDate` / `LocalTime` / `LocalDateTime`
+- `UUID`
+- 枚举字符串
+- `byte[]`
+- `Blob` / `Clob`
 
-### 共享代码
+### xuguDB 原生类型建表与执行
 
-以下代码放在 `src/main`，作为测试共同依赖的“被测对象”：
+`src/test/java/com/example/test/entity/XuguFullTypeDdlEntity.java` 与相关测试已经覆盖你提供的已命名系统类型，包括：
 
-- `entity/`：`User`、`Product`、`Order`、`OrderItem`
-- `dao/`：`UserDAO`、`ProductDAO`、`BatchOperationDAO`
-- `hibernate.cfg.xml`：数据库连接和默认方言配置
+- `BOOLEAN`
+- `TINYINT`
+- `SMALLINT`
+- `INTEGER`
+- `BIGINT`
+- `NUMERIC`
+- `FLOAT`
+- `DOUBLE`
+- `DATE`
+- `TIME`
+- `TIME WITH TIME ZONE`
+- `DATETIME`
+- `DATETIME WITH TIME ZONE`
+- 全部 `INTERVAL` 子类型
+- `ROWVERSION`
+- `GUID`
+- `CHAR`
+- `CLOB`
+- `BINARY`
+- `BLOB`
+- `ROWID`
+- `JSON`
+- `POINT`
+- `LSEG`
+- `LINE`
+- `BOX`
+- `PATH`
+- `POLYGON`
+- `CIRCLE`
+- `BIT`
+- `VARBIT`
+- `XML`
 
-### 测试专用代码
+说明：
 
-以下代码只服务于测试，因此放在 `src/test`：
+- `NULL` 属于系统伪类型，不适合作为普通列类型做建表断言。
+- 你给出的 `TYPE_ID = 44` 没有类型名，无法稳定构造“按类型名断言”的测试，因此只保留说明，不伪造覆盖。
 
-- `support/`：测试基建
-  - `SessionFactoryBuilderSupport`
-  - `AbstractIntegrationTest`
-  - `SqlCaptureInspector`
-  - `SchemaSqlCollector`
-  - `TestDataFactory`
-  - `TrackingXuguDialect`
-- `entity/`：测试专用实体
-  - 类型覆盖实体
-  - Lob/保留字/主键策略实体
-- `regression/`：用于刻画当前行为或已知兼容性问题
+## 随机数据集
 
-## 已覆盖测试内容
+`src/test/java/com/example/test/support/RandomDatasetGenerator.java` 现在生成更大规模的随机测试数据：
 
-### 基础 DAO 工作流
+- `users.csv`: 4500 行
+- `products.csv`: 3500 行
+- `orders.csv`: 3500 行
+- `order_items.csv`: 6500 行
+- `type_coverage.csv`: 4500 行
 
-- 基础 CRUD
-- 条件查询
-- 批量插入、批量更新、批量删除
-- 分页查询
-- 数据自动清理闭环
+总数据量不少于 22000 行。
 
-### 方言与 SQL 生成
+对应校验测试：
 
-- `XuguDialect` 扩展点检查
-- `XuguLimitHandler` SQL 生成
-- HQL 分页链路 SQL 断言
-- native SQL 分页链路 SQL 断言
-- `LimitHandler` 与 SQL AST translator 路径区分
+- `src/test/java/com/example/test/dataset/RandomDatasetGenerationTest.java`
 
-### DDL 与映射
+生成目录：
 
-- 建表 SQL 生成
-- 保留字表名/列名转义
-- 主键策略：`IDENTITY`、`SEQUENCE`、`TABLE`、`AUTO`
-- 常见字段类型映射
-- Lob/大文本读写
+- `target/generated-test-data/random-dataset`
 
-### 回归场景
+## 运行方式
 
-- `Time/LocalTime` 默认 `time(6)` 与虚谷实际标度限制
-- native SQL `for update` + 分页组合行为
-
-## 使用方式
-
-### 1. 运行全部测试
+运行全部测试：
 
 ```bash
 mvn test
 ```
 
-### 2. 运行指定测试类
+只跑真实 DDL 与原生执行相关测试：
 
 ```bash
-mvn -Dtest=DaoWorkflowIT test
-mvn -Dtest=HqlPaginationIT test
-mvn -Dtest=XuguLimitHandlerUnitTest test
+mvn "-Dtest=DdlSqlGenerationUnitTest,XuguFullTypeDdlCoverageUnitTest,XuguNativeTypeExecutionIT" test
 ```
 
-### 3. 运行指定分组测试
+只跑 Hibernate 类型映射测试：
 
 ```bash
-mvn -Dtest=*Pagination* test
-mvn -Dtest=*Dialect* test
+mvn "-Dtest=TypeCoverageIT" test
 ```
 
-### 4. 生成大规模随机测试数据
-
-项目已内置随机测试数据生成测试，执行后会在 `target/generated-test-data/random-dataset/` 下生成不少于 `1 万条` 的 UTF-8 CSV 数据集：
+只跑随机数据集测试：
 
 ```bash
-mvn -Dtest=RandomDatasetGenerationTest test
+mvn "-Dtest=RandomDatasetGenerationTest" test
 ```
-
-生成内容包括：
-
-- `users.csv`
-- `products.csv`
-- `orders.csv`
-- `order_items.csv`
-- `type_coverage.csv`
-- `dataset-manifest.md`
-
-详细字段覆盖和数据设计说明见：[random-test-dataset.md](docs/random-test-dataset.md)
 
 ## 环境要求
 
-- JDK 17 或以上
-- Maven 3.6 或以上
-- 可访问的虚谷数据库实例
+- JDK 17+
+- Maven 3.6+
+- 可访问的 xuguDB 实例
 - 本地 Maven 仓库已安装：
   - `com.xugudb:xugu-dialect:6.6.44`
   - `com.xugudb:xugu-jdbc:12.3.6`
 
-## 运行条件
+## 数据库配置
 
-默认配置来自 [hibernate.cfg.xml](src/main/resources/hibernate.cfg.xml)，请确保以下信息可用：
+默认连接配置来自 `src/main/resources/hibernate.cfg.xml`：
 
-- JDBC URL
-- 用户名/密码
-- `com.xugu.dialect.XuguDialect`
-- 对应版本的虚谷 JDBC 驱动
+- JDBC Driver: `com.xugu.cloudjdbc.Driver`
+- JDBC URL: `jdbc:xugu://127.0.0.1:5138/TEST_DB`
+- Username: `SYSDBA`
+- Password: `SYSDBA`
+- Dialect: `com.xugu.dialect.XuguDialect`
 
-多数集成测试会使用 `create-drop` 创建并销毁测试表结构；请不要直接指向生产库。
-
-## 测试数据说明
-
-- 测试数据统一使用唯一前缀生成，避免重复运行导致唯一约束冲突。
-- 主要集成测试在用例结束后会自动删除自身创建的数据。
-- 依赖 `create-drop` 的测试会在 `SessionFactory` 生命周期结束时自动回收表结构。
-
-## 说明
-
-- 旧的样例运行入口和重复测试辅助代码已移除，避免 `src/main` 与 `src/test` 职责混杂。
-- 如果后续继续扩展测试，优先复用 `src/test/java/com/example/test/support` 下的基建，不要重复定义 `SessionFactory`、SQL 捕获器或测试数据工厂。
+大多数集成测试会使用 `create-drop` 自动建表和清理，请不要直接指向生产库。

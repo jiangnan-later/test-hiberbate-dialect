@@ -50,6 +50,8 @@ class TypeCoverageIT extends AbstractIntegrationTest {
         assertEquals(entity.getSmallNumber(), loaded.getSmallNumber());
         assertEquals(entity.getIntNumber(), loaded.getIntNumber());
         assertEquals(entity.getLongNumber(), loaded.getLongNumber());
+        assertEquals(entity.getFloatNumber(), loaded.getFloatNumber(), 0.0001F);
+        assertEquals(entity.getDoubleNumber(), loaded.getDoubleNumber(), 0.000001D);
         assertEquals(0, entity.getPreciseAmount().compareTo(loaded.getPreciseAmount()));
         assertEquals(entity.getFixedChar(), loaded.getFixedChar());
         assertEquals(entity.getShortText(), loaded.getShortText());

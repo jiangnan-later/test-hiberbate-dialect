@@ -92,7 +92,7 @@ public class TypeCoverageEntity {
     private UUID uuidValue;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "status", length = 16)
+    @Column(name = "status", length = 16, columnDefinition = "VARCHAR(16)")
     private TypeStatus status;
 
     @Column(name = "binary_data", length = 512)

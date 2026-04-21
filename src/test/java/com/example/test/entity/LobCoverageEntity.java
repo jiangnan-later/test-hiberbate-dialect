@@ -20,19 +20,19 @@ public class LobCoverageEntity {
     private Long id;
 
     @Lob
-    @Column(name = "binary_payload")
+    @Column(name = "binary_payload", columnDefinition = "BLOB")
     private byte[] binaryPayload;
 
     @Lob
-    @Column(name = "blob_payload")
+    @Column(name = "blob_payload", columnDefinition = "BLOB")
     private Blob blobPayload;
 
     @Lob
-    @Column(name = "clob_payload")
+    @Column(name = "clob_payload", columnDefinition = "CLOB")
     private Clob clobPayload;
 
     @Lob
-    @Column(name = "long_text_payload")
+    @Column(name = "long_text_payload", columnDefinition = "CLOB")
     private String longTextPayload;
 
     public Long getId() {
