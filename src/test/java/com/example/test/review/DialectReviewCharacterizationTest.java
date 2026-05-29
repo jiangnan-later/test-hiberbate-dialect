@@ -84,7 +84,7 @@ class DialectReviewCharacterizationTest {
         );
 
         assertEquals(
-                "select * from (select * from review_type_mapping where active=true order by id for update) xugu_lock_page limit 10 offset 5",
+                "select * from review_type_mapping where active=true order by id for update limit 10 offset 5",
                 sql
         );
         assertEquals(0, XuguLimitHandler.INSTANCE.bindLimitParametersAtEndOfQuery(new Limit(5, 10), null, 1));
