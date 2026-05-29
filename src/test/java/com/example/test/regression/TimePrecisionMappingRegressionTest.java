@@ -8,38 +8,50 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 import org.hibernate.SessionFactory;
-import org.hibernate.tool.schema.spi.SchemaManagementException;
+import org.hibernate.boot.Metadata;
+import org.hibernate.boot.registry.StandardServiceRegistry;
+import org.hibernate.boot.registry.StandardServiceRegistryBuilder;
+import org.hibernate.mapping.PersistentClass;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 import java.sql.Time;
 import java.time.LocalTime;
-import java.util.Locale;
 import java.util.Map;
 
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 class TimePrecisionMappingRegressionTest {
 
     @Test
-    @DisplayName("默认 Time 映射当前会生成虚谷不接受的 time(6)")
-    void shouldCharacterizeUnsupportedDefaultTimePrecision() {
-        SchemaManagementException exception = assertThrows(
-                SchemaManagementException.class,
-                () -> {
-                    SessionFactory sessionFactory = SessionFactoryBuilderSupport.buildSessionFactory(
-                            null,
-                            Map.of(),
-                            DefaultTimePrecisionEntity.class
-                    );
-                    sessionFactory.close();
-                }
-        );
+    @DisplayName("V7 默认 Time 映射应生成虚谷可接受的 time(0)")
+    void shouldMapDefaultTimePrecisionToZeroInV7() {
+        StandardServiceRegistry registry = SessionFactoryBuilderSupport.buildRegistry(null, Map.of());
+        try {
+            Metadata metadata = SessionFactoryBuilderSupport.buildMetadata(registry, DefaultTimePrecisionEntity.class);
+            PersistentClass entityBinding = metadata.getEntityBinding(DefaultTimePrecisionEntity.class.getName());
+            assertNotNull(entityBinding);
 
-        String message = exception.getMessage().toLowerCase(Locale.ROOT);
-        assertTrue(message.contains("time(6)"));
-        assertTrue(message.contains("最大标度为3") || message.contains("e2051"));
+            org.hibernate.mapping.Table table = entityBinding.getTable();
+            assertEquals("time(0)", getColumnSqlType(table, metadata, "sql_time_value"));
+            assertEquals("time(0)", getColumnSqlType(table, metadata, "local_time_value"));
+
+            assertDoesNotThrow(() -> {
+                try (SessionFactory sessionFactory = metadata.getSessionFactoryBuilder().build()) {
+                    // 建表成功即可说明 V7 默认 time(0) 能被虚谷接受。
+                }
+            });
+        } finally {
+            StandardServiceRegistryBuilder.destroy(registry);
+        }
+    }
+
+    private static String getColumnSqlType(org.hibernate.mapping.Table table, Metadata metadata, String columnName) {
+        org.hibernate.mapping.Column column = table.getColumn(new org.hibernate.mapping.Column(columnName));
+        assertNotNull(column);
+        return column.getSqlType(metadata);
     }
 
     @Entity
@@ -57,3 +69,4 @@ class TimePrecisionMappingRegressionTest {
         private LocalTime localTimeValue;
     }
 }
+
