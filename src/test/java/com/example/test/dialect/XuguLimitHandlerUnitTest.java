@@ -51,7 +51,7 @@ class XuguLimitHandlerUnitTest {
                 QueryOptions.NONE
         );
 
-        assertEquals("select * from users order by id limit 10 offset 20", sql);
+        assertEquals("select * from users order by id limit 20,10", sql);
         assertTrue(limitHandler.supportsOffset());
     }
 
@@ -66,6 +66,6 @@ class XuguLimitHandlerUnitTest {
                 QueryOptions.NONE
         );
 
-        assertEquals("select * from users order by id for update limit 10 offset 20", sql);
+        assertEquals("select * from users order by id for update limit 20,10", sql);
     }
 }
