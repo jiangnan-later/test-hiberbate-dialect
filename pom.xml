@@ -13,7 +13,7 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <hibernate.version>7.0.10.Final</hibernate.version>
+        <hibernate.version>7.4.0.Final</hibernate.version>
         <mysql.version>8.0.33</mysql.version>
         <slf4j.version>2.0.9</slf4j.version>
         <logback.version>1.4.11</logback.version>
@@ -24,7 +24,7 @@
         <dependency>
             <groupId>com.xugudb</groupId>
             <artifactId>xugu-dialect</artifactId>
-            <version>7.0.10</version>
+            <version>7.4.0</version>
         </dependency>
         <dependency>
             <groupId>com.xugudb</groupId>
